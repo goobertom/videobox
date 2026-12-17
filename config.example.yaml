@@ -1,0 +1,92 @@
+# videobox example config — copy to config.yaml and edit.
+paths:
+  root: data
+
+ingest:
+  # Accept anything at least this long; shorter files are usually clips, not streams.
+  min_duration_s: 600
+  # Reject sources below this; free-tier captures are often 720p-or-lower and variable.
+  min_height: 480
+  max_height: 1080
+  normalize_fps: 30
+  # Intermediates are near-lossless on purpose; they are deleted after clipping.
+  codec: libx264
+  crf: 16
+  dedupe:
+    # hash of head + tail + size is enough to catch re-downloads without reading 8 GB
+    enabled: true
+  urls:
+    retries: 3
+    retry_delay_s: 20
+
+chat:
+  # auto | present | absent | off
+  mode: auto
+  # crop | blur | mask | keep
+  action: crop
+  # explicit [x, y, w, h] in source pixels; required when mode is present
+  region: null
+  min_score: 0.55
+  blur_sigma: 12
+  pad: 0
+
+prep:
+  clip_seconds: 5.0
+  min_clip_seconds: 3.0
+  max_clip_seconds: 8.0
+  target_height: 640
+  # split at scene changes instead of fixed grid when the scene score allows
+  scene_threshold: 0.35
+  # throw away static stretches (menus, title cards, buffering)
+  drop_static: true
+  min_motion: 0.015
+  quality:
+    min_sharpness: 60.0
+    min_bitrate_kbps: 900
+    min_brightness: 0.08
+    max_brightness: 0.94
+  dedupe:
+    # perceptual-ish: mean absolute frame difference vs already accepted clips
+    min_distance: 0.004
+  keep_audio: true
+
+dataset:
+  captioner: template          # template | vlm
+  vlm_model: Qwen/Qwen2.5-VL-3B-Instruct
+  frames_per_clip: 3
+  blend_chat_subtitles: false   # clip chat subtitles may lie about the scene
+  val_fraction: 0.08
+  max_clips: 0                  # 0 = no cap
+
+train:
+  backend: local
+  model: wan2.1-t2v-1.3b
+  rank: 32
+  learning_rate: 1.0e-4
+  max_steps: 3000
+  batch_size: 1
+  grad_accum: 4
+  checkpoint_every: 250
+  keep_checkpoints: 3
+  mixed_precision: bf16
+  seed: 0
+  # local only
+  device: auto                  # auto | cuda | mps | cpu
+  offload: auto                 # auto | none | model | sequential
+
+infer:
+  model: wan2.1-t2v-1.3b
+  frames: 81
+  resolution: 640x368
+  fps: 16
+  steps: 30
+  guidance: 5.0
+  seed: null
+  negative_prompt: "blurry, watermark, distorted hands"
+
+voice:
+  enabled: false
+  min_segment_s: 4.0
+  max_segment_s: 12.0
+  min_rms: 0.01
+  backend: local
