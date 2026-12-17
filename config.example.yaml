@@ -1,0 +1,87 @@
+# videobox config — copy to config.yaml (git-ignored) and edit.
+# Everything here has a built-in default, so only set what you mean to change.
+
+ingest:
+  # local dirs / files (any depth) AND/OR a URL-list file (one m3u8/mp4 per line)
+  sources: []
+  urls: ""
+  out_dir: data/sources
+  min_duration: 120        # seconds; shorter files are usually false starts
+  min_width: 640
+  min_height: 480
+  min_bitrate: 600         # kbps, from ffprobe
+  on_duplicate: skip       # skip | keep
+
+  # how a file is attributed to a model.
+  #   filename -> parse "name__2024-05-01.mp4" style names
+  #   mapping  -> explicit filename -> model pairs below
+  #   sidecar  -> read <file>.json next to the media
+  identity:
+    mode: filename
+    default_model: unknown
+    mapping: {}
+      # 2024-05-01-19-03-modelname.mp4: modelname
+
+prep:
+  clip_seconds: 8.0
+  scene_threshold: 0.32    # higher = fewer splits
+  blur:
+    min_laplacian: 55.0    # raise for sharper-only clips
+  bitrate:
+    min_kbps: 500
+  motion:
+    min: 0.004             # below = frozen frame
+    max: 0.55              # above = fast blur / transitions
+  chat:
+    mode: crop             # crop | blur | mask | keep | reject
+    min_score: 0.55        # detector confidence needed to act
+  # background music: it wrecks voice-clone audio if left in.
+  #   keep  -> leave audio as-is
+  #   flag  -> detect, record in manifest, keep
+  #   mute  -> strip audio from clips that carry music
+  #   reject-> drop clips with music
+  music:
+    mode: flag
+  audio:
+    enabled: true
+
+dataset:
+  out_dir: data/dataset
+  caption:
+    mode: template         # template | vlm
+    template: "a webcam model, {model}, {shot}, {motion} camera"
+  split:
+    val_fraction: 0.05
+  # supplementary footage from other recordings of the same model is used,
+  # but at lower weight so the primary stream dominates the LoRA.
+  strength:
+    primary: 1.0
+    supplement: 0.6
+
+train:
+  backend: local           # local | remote
+  model: wan21-t2v-1.3b    # see src/videobox/models.yaml for all keys
+  steps: 3000
+  learning_rate: 1e-4
+  rank: 32
+  resolution: 480
+  checkpoint_every: 200
+  local:
+    min_vram_gb: 12.0
+    allow_mps: true
+    offload: auto
+  remote:
+    host: ""               # required for backend: remote
+    user: ""
+    key: ""                # path to private key, or leave blank for ssh-agent
+    workdir: /workspace/videobox
+    poll_seconds: 120
+
+infer:
+  model: wan21-t2v-1.3b
+  lora: ""                 # checkpoint dir from a finished run
+  prompt: ""
+
+voice:
+  mode: off                # off | prepare | train
+  model: piper

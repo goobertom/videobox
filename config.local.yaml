@@ -1,0 +1,18 @@
+# CPU-side work only
+prep:
+  ffmpeg_threads: 2
+  workers: 1
+
+# Quotas for the whole pipeline
+limits:
+  # stop ingest when the work dir passes this
+  max_source_gb: 400
+  max_clips: 20000
+  max_hours_processed: 24
+
+dataset:
+  captioner: template     # template | vlm
+
+train:
+  backend: local
+  model: wan2.1-t2v-1.3b

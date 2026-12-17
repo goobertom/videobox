@@ -1,0 +1,65 @@
+families:
+  wan21:
+    note: Wan 2.1 — best local/rented balance at 1.3B
+  wan22:
+    note: Wan 2.2 — heavier, better motion
+  ltx:
+    note: LTX-Video — fastest iteration
+  hunyuan:
+    note: HunyuanVideo — highest quality, most VRAM
+
+models:
+  wan21-t2v-1.3b:
+    family: wan21
+    kind: t2v
+    repo: Wan2.1-T2V-1.3B
+    min_vram_gb: 12
+    resolution: 480
+    fps: 16
+    clip_frames: 81
+    note: default; ~12 GB with offload, 24 GB comfortable
+  wan21-t2v-14b:
+    family: wan21
+    kind: t2v
+    repo: Wan2.1-T2V-14B
+    min_vram_gb: 40
+    resolution: 720
+    fps: 16
+    clip_frames: 81
+    note: rented A100/H100 only
+  wan21-i2v-14b:
+    family: wan21
+    kind: i2v
+    repo: Wan2.1-I2V-14B
+    min_vram_gb: 40
+    resolution: 720
+    fps: 16
+    clip_frames: 81
+    note: image-to-video; needs a reference still per persona
+  wan22-t2v-a14b:
+    family: wan22
+    kind: t2v
+    repo: Wan2.2-T2V-A14B
+    min_vram_gb: 60
+    resolution: 720
+    fps: 16
+    clip_frames: 81
+    note: MoE, rented only
+  ltx-video-2b:
+    family: ltx
+    kind: t2v
+    repo: LTX-Video-2B
+    min_vram_gb: 10
+    resolution: 512
+    fps: 24
+    clip_frames: 121
+    note: fastest; good for checking the dataset
+  hunyuan-t2v:
+    family: hunyuan
+    kind: t2v
+    repo: HunyuanVideo
+    min_vram_gb: 45
+    resolution: 720
+    fps: 24
+    clip_frames: 129
+    note: slow, high fidelity
