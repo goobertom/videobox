@@ -1,0 +1,24 @@
+# Linux + CUDA (the only supported training path)
+prep:
+  ffmpeg_threads: 8
+  workers: 4
+
+ingest:
+  sources:
+    - identity: natalia
+      role: primary
+      weight: 1.0
+      urls: urls.txt
+
+train:
+  backend: local
+  model: wan2.1-t2v-1.3b
+  resolution: 640
+  batch_size: 1
+  grad_accum: 8
+  rank: 16
+  steps: 1200
+
+limits:
+  max_source_gb: 400
+  max_clips: 20000
