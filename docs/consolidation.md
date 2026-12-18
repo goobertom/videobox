@@ -1,42 +1,32 @@
-# Post-merge repair
+# Open gaps after the merge repair
 
-The first four pull requests overlapped. Everything requested is merged, but the merge
-left three classes of drift. This is what each one is and how it was handled.
+Recorded here so they are not silently forgotten. Ordered by what blocks a first run.
 
-## 1. Missing modules
+## Blocks a run
 
-`music.py`, `doctor.py`, `ingest/fetch.py`, `ingest/identity.py` and
-`identity_probe.py` were requested and then lost. All are restored here. `music.py` and
-the chat detector are the two knobs you will actually tune, so both expose a single
-scoring function and a threshold rather than a pile of flags.
+1. **`ingest` ignores `fetch.py`.** `sources[].urls` and `[].urls` files are parsed
+   and then unused, so URL-only sources ingest nothing. Call site belongs in
+   `ingest/__init__.py`; until then use `path:` sources. `docs/pc.md` is written
+   around this.
+2. **`models.yaml` commands unverified.** The train/infer templates are guesses at
+   upstream entry points. First `videobox train` will likely fail. Needs pinning
+   against a real Wan revision, not more guessing.
 
-## 2. Profiles drifted from `Config`
+## Degrades quality
 
-`samples/*.yaml` were written with an `overlay:` wrapper that the loader never had.
-They now use the real top-level shape (`paths`, `ingest.sources`, `prep`, `audio`,
-`dataset`, `train`, `limits`, `voice`).
+3. **`prep` never calls `music.py`.** `music_gate` and `audio.music: strip` are inert,
+   so music-only stretches reach the voice set.
+4. **`dataset` ignores `limits`.** `max_source_gb`, `max_clips`, `max_hours_processed`
+   are unenforced; a large `path:` source can fill the disk.
+5. **`supplement_floor` unenforced.** Supplement weight is stored, not applied at
+   split time, so supplements can crowd out primary clips.
 
-Rather than trust that by eye, `python -m videobox.sample` now diffs every key against
-the `Config` dataclasses, refuses to write an invalid config, and then re-loads the
-result through the real loader. A renamed key fails at scaffold time.
+## Unwired or incomplete
 
-## 3. Two entry points for the same thing
-
-`doctor` had no way to run. It now has a `__main__`:
-
-```sh
-python -m videobox.doctor --config config.yaml
-```
-
-## Still to wire
-
-- `cli.py` has no `doctor` subcommand yet; `python -m videobox.doctor` is the
-  workaround until it does.
-- `ingest` does not yet call `ingest/fetch.py` for `ingest.sources[].urls`.
-  Directory intake still works; URL intake needs that call added in
-  `ingest/__init__.py`.
-- `prep` does not yet call `music.py`; `music_gate` is read and unused.
-- `dataset.build` does not yet read `limits`, so quota keys are inert.
-
-Each of those is a call site, not a redesign. The modules exist and are tested by
-inspection; the wiring is what the next change should cover.
+6. **`doctor` is only reachable as `python -m videobox.doctor`.** No `doctor`
+   subcommand in `cli.py`.
+7. **`identity_probe` has no command.** Similarity merge is manual; no
+   `ingest --check-identity`.
+8. **All thresholds untuned.** `chat.min_score`, `music_gate`, `dedupe_distance`.
+   Tune with `--dry-run` on known-good and known-bad files.
+9. **`samples/*.yaml` use `urls:`**, which is inert until gap 1 lands.
