@@ -1,44 +1,48 @@
 name: multi-source
 persona: natalia
-notes: Two separate recordings plus a supplement folder with the same model. Exercises identity merge, role weighting, and near-duplicate rejection.
-
+notes: Two recordings plus a supplement folder with the same model. Exercises identity merge, role weighting, near-duplicate rejection.
 source_kind: urls
-identity_hint: natalia
 expect:
-  hours: 10
   clips: 1800
 
-overlay:
-  ingest:
-    sources:
-      - identity: natalia
-        role: primary
-        weight: 1.0
-        urls: urls.multi-source.txt
-      - identity: natalia
-        role: supplement
-        weight: 0.5
-        path: ./supplement
-  prep:
-    clip_seconds: 8
-    min_seconds: 4
-    chat: crop
-    dedupe_distance: 0.04
-  audio:
-    mode: split
-    music: strip
-  dataset:
-    captioner: template
-    min_clips: 600
-    supplement_floor: 0.30
-  train:
-    backend: remote
-    model: wan2.1-t2v-1.3b
-    rank: 32
-    steps: 2000
-    resolution: 768
-    batch_size: 2
-    grad_accum: 4
-  limits:
-    max_source_gb: 120
-    max_clips: 2500
+paths:
+  root: data
+
+ingest:
+  sources:
+    - identity: natalia
+      role: primary
+      weight: 1.0
+      urls: urls.multi-source.txt
+    - identity: natalia
+      role: supplement
+      weight: 0.5
+      path: ./supplement
+
+prep:
+  clip_seconds: 8
+  min_seconds: 4
+  chat: crop
+  dedupe_distance: 0.04
+
+audio:
+  mode: split
+  music: strip
+
+dataset:
+  captioner: template
+  min_clips: 600
+  supplement_floor: 0.30
+
+train:
+  backend: remote
+  model: wan2.1-t2v-1.3b
+  rank: 32
+  steps: 2000
+  resolution: 768
+  batch_size: 2
+  grad_accum: 4
+
+limits:
+  max_source_gb: 120
+  max_clips: 2500

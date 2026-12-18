@@ -1,0 +1,27 @@
+# Quotas for a small machine. Copy to config.yaml.
+paths:
+  root: data
+
+prep:
+  ffmpeg_threads: 2
+  workers: 1
+  clip_seconds: 6
+  min_seconds: 4
+
+ingest:
+  sources:
+    - identity: natalia
+      role: primary
+      weight: 1.0
+      urls: urls.txt
+
+dataset:
+  captioner: template
+
+train:
+  backend: local
+  model: wan2.1-t2v-1.3b
+
+limits:
+  max_source_gb: 20
+  max_clips: 2000
