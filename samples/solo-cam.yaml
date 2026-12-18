@@ -1,38 +1,42 @@
 name: solo-cam
 persona: natalia
-notes: One long stream, one camera, no chat overlay. Baseline: proves the pipeline before anything clever.
-
+notes: One long stream, one camera. Baseline: proves the pipeline before anything clever.
 source_kind: urls
-identity_hint: natalia
 expect:
-  hours: 6
   clips: 1200
 
-overlay:
-  ingest:
-    sources:
-      - identity: natalia
-        role: primary
-        weight: 1.0
-        urls: urls.solo-cam.txt
-  prep:
-    clip_seconds: 8
-    min_seconds: 4
-    chat: skip
-  audio:
-    mode: split
-    music: keep
-  dataset:
-    captioner: template
-    min_clips: 400
-  train:
-    backend: local
-    model: wan2.1-t2v-1.3b
-    rank: 16
-    steps: 1200
-    resolution: 640
-    batch_size: 1
-    grad_accum: 8
-  limits:
-    max_source_gb: 60
-    max_clips: 1500
+paths:
+  root: data
+
+ingest:
+  sources:
+    - identity: natalia
+      role: primary
+      weight: 1.0
+      urls: urls.solo-cam.txt
+
+prep:
+  clip_seconds: 8
+  min_seconds: 4
+  chat: skip
+
+audio:
+  mode: split
+  music: keep
+
+dataset:
+  captioner: template
+  min_clips: 400
+
+train:
+  backend: local
+  model: wan2.1-t2v-1.3b
+  rank: 16
+  steps: 1200
+  resolution: 640
+  batch_size: 1
+  grad_accum: 8
+
+limits:
+  max_source_gb: 60
+  max_clips: 1500

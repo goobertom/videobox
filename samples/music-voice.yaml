@@ -1,43 +1,47 @@
 name: music-voice
 persona: natalia
-notes: Music bed present. Tests music detection, music-only stretch stripping, and the voice-clone stage on top of an otherwise normal run.
-
+notes: Music bed present. Tests music detection, music-only stretch stripping, and the voice-clone stage on a normal run.
 source_kind: urls
-identity_hint: natalia
 expect:
-  hours: 8
   clips: 900
 
-overlay:
-  ingest:
-    sources:
-      - identity: natalia
-        role: primary
-        weight: 1.0
-        urls: urls.music-voice.txt
-  prep:
-    clip_seconds: 6
-    min_seconds: 4
-    chat: blur
-    music_gate: 0.35
-  audio:
-    mode: split
-    music: strip
-  dataset:
-    captioner: template
-    music_tokens: true
-    min_clips: 500
-  train:
-    backend: remote
-    model: wan2.1-t2v-1.3b
-    rank: 16
-    steps: 1500
-    resolution: 640
-    batch_size: 1
-    grad_accum: 8
-  voice:
-    enabled: true
-    engine: piper
-  limits:
-    max_source_gb: 100
-    max_clips: 1200
+paths:
+  root: data
+
+ingest:
+  sources:
+    - identity: natalia
+      role: primary
+      weight: 1.0
+      urls: urls.music-voice.txt
+
+prep:
+  clip_seconds: 6
+  min_seconds: 4
+  chat: blur
+  music_gate: 0.35
+
+audio:
+  mode: split
+  music: strip
+
+dataset:
+  captioner: template
+  min_clips: 500
+
+train:
+  backend: remote
+  model: wan2.1-t2v-1.3b
+  rank: 16
+  steps: 1500
+  resolution: 640
+  batch_size: 1
+  grad_accum: 8
+
+voice:
+  enabled: true
+  engine: piper
+
+limits:
+  max_source_gb: 100
+  max_clips: 1200
