@@ -1,0 +1,151 @@
+# Model registry. Every entry shells out to an upstream finetune/inference entry point.
+# Placeholders: {dataset} {output} {rank} {lr} {steps} {batch} {accum} {seed}
+#               {resolution} {frames} {prompt} {lora} {negative} {guidance} {model_path}
+# Check these against the upstream repo revision you pin before the first run.
+
+wan2.1-t2v-1.3b:
+  label: Wan 2.1 T2V 1.3B (default, fits locally)
+  repo: https://github.com/Wan-Video/Wan2.1
+  vram_gb: 16
+  clip_seconds: 5
+  resolution: 640x368
+  train_cmd:
+    - accelerate
+    - launch
+    - train_lora_wan.py
+    - --dataset {dataset}
+    - --output_dir {output}
+    - --rank {rank}
+    - --learning_rate {lr}
+    - --max_train_steps {steps}
+    - --train_batch_size {batch}
+    - --gradient_accumulation_steps {accum}
+    - --seed {seed}
+    - --checkpointing_steps 250
+    - --mixed_precision bf16
+  infer_cmd:
+    - python
+    - generate.py
+    - --task t2v-1.3B
+    - --ckpt_dir {model_path}
+    - --lora_path {lora}
+    - --prompt {prompt}
+    - --negative_prompt {negative}
+    - --size {resolution}
+    - --frame_num {frames}
+    - --sample_steps {guidance}
+    - --save_file {output}
+  notes: Lowest-VRAM Wan. Short clips, heavy grad accumulation.
+
+wan2.1-t2v-14b:
+  label: Wan 2.1 T2V 14B (rented)
+  repo: https://github.com/Wan-Video/Wan2.1
+  vram_gb: 48
+  clip_seconds: 5
+  resolution: 832x480
+  train_cmd:
+    - accelerate
+    - launch
+    - --num_processes 8
+    - train_lora_wan.py
+    - --dataset {dataset}
+    - --output_dir {output}
+    - --rank {rank}
+    - --learning_rate {lr}
+    - --max_train_steps {steps}
+    - --train_batch_size {batch}
+    - --gradient_accumulation_steps {accum}
+    - --seed {seed}
+    - --mixed_precision bf16
+  infer_cmd:
+    - python
+    - generate.py
+    - --task t2v-14B
+    - --ckpt_dir {model_path}
+    - --lora_path {lora}
+    - --prompt {prompt}
+    - --negative_prompt {negative}
+    - --size {resolution}
+    - --frame_num {frames}
+    - --save_file {output}
+  notes: Multi-GPU. Needs 48 GB per card or FSDP; see docs/gpu.md.
+
+wan2.1-i2v-14b:
+  label: Wan 2.1 I2V 14B (image conditioned)
+  repo: https://github.com/Wan-Video/Wan2.1
+  vram_gb: 48
+  clip_seconds: 5
+  resolution: 832x480
+  train_cmd:
+    - accelerate
+    - launch
+    - --num_processes 8
+    - train_lora_wan.py
+    - --dataset {dataset}
+    - --output_dir {output}
+    - --rank {rank}
+    - --mode i2v
+    - --max_train_steps {steps}
+    - --seed {seed}
+  infer_cmd:
+    - python
+    - generate.py
+    - --task i2v-14B
+    - --ckpt_dir {model_path}
+    - --lora_path {lora}
+    - --prompt {prompt}
+    - --image {prompt}
+    - --size {resolution}
+    - --save_file {output}
+  notes: Best identity lock. Feed a still as the prompt argument.
+
+ltx-video:
+  label: LTX-Video 0.9 (fast, low VRAM)
+  repo: https://github.com/Lightricks/LTX-Video
+  vram_gb: 12
+  clip_seconds: 3
+  resolution: 704x384
+  train_cmd:
+    - accelerate
+    - launch
+    - train.py
+    - --dataset {dataset}
+    - --output_dir {output}
+    - --rank {rank}
+    - --learning_rate {lr}
+    - --max_train_steps {steps}
+  infer_cmd:
+    - python
+    - inference.py
+    - --lora {lora}
+    - --prompt {prompt}
+    - --height 384
+    - --width 704
+    - --num_frames {frames}
+    - --output_path {output}
+  notes: Quickest iteration loop and a good smoke test before committing to Wan.
+
+hunyuanvideo:
+  label: HunyuanVideo (quality, heavy)
+  repo: https://github.com/Tencent-Hunyuan/HunyuanVideo
+  vram_gb: 60
+  clip_seconds: 5
+  resolution: 720x480
+  train_cmd:
+    - torchrun
+    - --nproc_per_node 8
+    - train.py
+    - --dataset {dataset}
+    - --output_dir {output}
+    - --rank {rank}
+    - --learning_rate {lr}
+    - --max_train_steps {steps}
+  infer_cmd:
+    - python
+    - sample_video.py
+    - --lora {lora}
+    - --prompt {prompt}
+    - --video-size 720 480
+    - --video-length {frames}
+    - --save-path {output}
+  notes: Highest quality, slowest. Rented only.
