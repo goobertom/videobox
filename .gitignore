@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.env
+
+# work products
+data/
+runs/
+out/
+work-*/
+supplement/
+config.yaml
+urls.txt
+*.log
