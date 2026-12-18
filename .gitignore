@@ -10,6 +10,8 @@ dist/
 data/
 runs/
 out/
+work-*/
+supplement/
 config.yaml
 urls.txt
 *.log

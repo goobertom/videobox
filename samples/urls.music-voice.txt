@@ -1,0 +1,4 @@
+# Recordings where background music is audible for most of the runtime.
+# Use the quietest ones too: the detector needs both classes to be tunable.
+# Add real links below:
+

@@ -1,0 +1,10 @@
+# One URL per line. Keep it to the recordings you want in the primary set.
+# recordbate-style playback links usually look like the below; verify in the
+# browser before trusting them, the site reshuffles paths.
+#
+# Shape to expect (replace the ids):
+# https://recordbate.com/api/download/<recording-id>
+# https://recordbate.com/embed/<model>/<recording-id>
+#
+# Add your own below, longest/most representative first:
+
